@@ -57,3 +57,11 @@ def model_log_likelihood(responses, lam_pred):
         raise ValueError(f"Expected shape (frames, repeats, neurons), got {responses.shape}")
     pred = poisson.logpmf(responses, lam_pred[:, None, :])
     return np.mean(pred, axis=(0, 1))  # mean over frames and repeats   
+
+def ninga(responses, lam_pred, a, b):
+    null = null_log_likelihood(responses, a, b)
+    gold_standard = bayesian_gold_standard_log_likelihood(responses, a, b)
+    model = model_log_likelihood(responses, lam_pred)
+    gs_null_diff = gold_standard - null
+    ig = (model - null) / (gs_null_diff)
+    return ig, gs_null_diff
