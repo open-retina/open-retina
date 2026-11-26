@@ -44,3 +44,10 @@ def null_log_likelihood(responses, a, b):
     
     pred = prob_posterior_predictive(responses, a, b)
     return np.mean(pred, axis=(0, 1))  # mean over frames and repeats
+
+def gold_standard_log_likelihood(responses, a, b):
+    if responses.ndim != 3:
+        raise ValueError(f"Expected shape (frames, repeats, neurons), got {responses.shape}")
+    a_prime, b_prime = update_gamma_prior(a, b, responses)
+    pred = prob_posterior_predictive(responses, a_prime, b_prime)
+    return np.mean(pred, axis=(0, 1))  # mean over frames and repeats
