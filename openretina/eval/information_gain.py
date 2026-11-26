@@ -21,4 +21,13 @@ def fit_gamma_prior(
         #Add Max Likelihood and optimising the gold standard here
     return a, b 
 
+def update_gamma_prior(a, b, responses):
+    if responses.ndim != 3:
+        raise ValueError(f"Expected shape (frames, repeats, neurons), got {responses.shape}")
 
+    a_prime = a + np.sum(responses, axis=1, keepdims= True)  - responses
+    b_prime = b + responses.shape[1] - 1
+    return a_prime, b_prime
+
+
+    
