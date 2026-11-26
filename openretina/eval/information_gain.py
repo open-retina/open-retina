@@ -1,5 +1,5 @@
 import numpy as np
-from scipy.stats import nbinom
+from scipy.stats import nbinom, poisson
 
 
 def fit_gamma_prior(
@@ -52,3 +52,8 @@ def bayesian_gold_standard_log_likelihood(responses, a, b):
     pred = prob_posterior_predictive(responses, a_prime, b_prime)
     return np.mean(pred, axis=(0, 1))  # mean over frames and repeats
 
+def model_log_likelihood(responses, lam_pred):
+    if responses.ndim != 3:
+        raise ValueError(f"Expected shape (frames, repeats, neurons), got {responses.shape}")
+    pred = poisson.logpmf(responses, lam_pred[:, None, :])
+    return np.mean(pred, axis=(0, 1))  # mean over frames and repeats   
