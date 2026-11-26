@@ -1,4 +1,7 @@
 import numpy as np
+from scipy.stats import nbinom
+
+
 def fit_gamma_prior(
         training_and_test,
         method='moments' ):
@@ -29,5 +32,9 @@ def update_gamma_prior(a, b, responses):
     b_prime = b + responses.shape[1] - 1
     return a_prime, b_prime
 
+def prob_posterior_predictive(y, a_prime, b_prime):
+    n = a_prime
+    p = b_prime / (b_prime + 1)
+    pred = nbinom.logpmf(y, n, p)
+    return pred
 
-    
