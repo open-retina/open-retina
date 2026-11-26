@@ -38,3 +38,9 @@ def prob_posterior_predictive(y, a_prime, b_prime):
     pred = nbinom.logpmf(y, n, p)
     return pred
 
+def null_log_likelihood(responses, a, b):
+    if responses.ndim != 3:
+        raise ValueError(f"Expected shape (frames, repeats, neurons), got {responses.shape}")
+    
+    pred = prob_posterior_predictive(responses, a, b)
+    return np.mean(pred, axis=(0, 1))  # mean over frames and repeats
