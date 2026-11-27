@@ -1,9 +1,19 @@
 """Tests for the upsampling of Hoefling 2024 traces onto the 30 Hz stimulus grid."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
+from omegaconf import OmegaConf
 
-from openretina.data_io.hoefling_2024.responses import _upsample_triggertimes, upsample_traces
+from openretina.data_io.hoefling_2024.responses import (
+    _upsample_triggertimes,
+    make_final_responses,
+    upsample_all_responses,
+    upsample_traces,
+)
+
+HOEFLING_DATA_IO_CONFIG = Path(__file__).parents[2] / "configs" / "data_io" / "hoefling_2024.yaml"
 
 DT = 0.128  # native imaging frame interval (7.8125 Hz)
 N_SAMPLES = 40
@@ -131,3 +141,58 @@ def test_unknown_method_raises():
     times, values = _step_roi()
     with pytest.raises(ValueError, match="linear"):
         _upsample_one(times, values, "cubic")
+
+
+def test_upsample_all_responses_passes_method():
+    times, values = _step_roi()
+    data = {
+        "field_1": {
+            "natural_spikes": values[None],
+            "natural_traces_times": times[None],
+            "natural_trigger_times": np.array([[0.0]]),
+        }
+    }
+
+    linear = upsample_all_responses(data, "natural", "spikes", norm_by_std=False)["field_1"]["responses_final"]
+    zoh = upsample_all_responses(data, "natural", "spikes", norm_by_std=False, upsample_method="zoh")["field_1"][
+        "responses_final"
+    ]
+    expected = upsample_traces(np.array([0.0]), values[None], times[None], 5, norm_by_std=False, upsample_method="zoh")
+
+    assert not np.array_equal(linear, zoh)
+    assert np.array_equal(zoh, expected)
+
+
+def test_make_final_responses_passes_method():
+    clip_length, n_clips = 150, 123  # Hoefling natural movie: 123 clips, 3 x 5 test clips + 108 train/val
+    triggers = 5.004 * np.arange(n_clips)
+    times = DT * np.arange(int((triggers[-1] + 5.1) / DT))
+    values = np.random.default_rng(3).exponential(size=len(times))
+    data = {
+        "field_1": {
+            "natural_spikes": values[None],
+            "natural_traces_times": times[None],
+            "natural_trigger_times": triggers[None],
+            "eye": "right",
+            "scan_sequence_idx": 0,
+            "group_assignment": np.array([1]),
+            "roi_ids": np.array([1]),
+            "roi_mask": -np.ones((64, 64)),
+        }
+    }
+
+    final = make_final_responses(data, "natural", "spikes", norm_by_std=False, upsample_method="zoh_half_frame")
+    upsampled = upsample_traces(
+        triggers, values[None], times[None], 5, norm_by_std=False, upsample_method="zoh_half_frame"
+    )
+    expected_train = np.concatenate(
+        [upsampled[:, 5 * clip_length : 59 * clip_length], upsampled[:, 64 * clip_length : 118 * clip_length]], axis=1
+    )
+
+    assert np.array_equal(final["field_1"].train, expected_train)
+
+
+def test_hydra_config_exposes_method():
+    config = OmegaConf.load(HOEFLING_DATA_IO_CONFIG)
+
+    assert config.responses.upsample_method == "linear"

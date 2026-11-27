@@ -445,9 +445,18 @@ def make_final_responses(
     qi_logic: Literal["and", "or"] = "or",
     scale_traces: float = 1.0,
     norm_by_std: bool = True,
+    upsample_method: UpsampleMethod = "linear",
 ):
     upsampled_data_dict = upsample_all_responses(
-        data_dict, response_type, trace_type, d_qi, chirp_qi, qi_logic, scale_traces, norm_by_std
+        data_dict,
+        response_type,
+        trace_type,
+        d_qi,
+        chirp_qi,
+        qi_logic,
+        scale_traces,
+        norm_by_std,
+        upsample_method=upsample_method,
     )
 
     responses_dictionary = {}
@@ -483,6 +492,7 @@ def upsample_all_responses(
     qi_logic: Literal["and", "or"] = "or",
     scale_traces: float = 1.0,
     norm_by_std: bool = True,
+    upsample_method: UpsampleMethod = "linear",
 ) -> dict:
     """
     Converts inferred spikes into final responses by upsampling the traces of all sessions of a given response_type.
@@ -491,6 +501,7 @@ def upsample_all_responses(
     Args:
         data_dict (dict): A dictionary containing the data.
         response_type (str, optional): The type of response. Defaults to "natural".
+        upsample_method (str, optional): "linear" (default), "zoh" or "zoh_half_frame". See `upsample_traces`.
 
     Returns:
         dict: The updated data dictionary with final responses.
@@ -544,6 +555,7 @@ def upsample_all_responses(
                 tracestimes=tracestimes,
                 stim_id=stim_id,
                 norm_by_std=norm_by_std,
+                upsample_method=upsample_method,
             )
             * scale_traces
         )
