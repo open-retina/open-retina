@@ -260,11 +260,15 @@ def upsample_traces(
             - "linear" (default): linear interpolation between neighbouring samples. A stimulus frame between
               samples k and k+1 already contains part of sample k+1, so responses can start up to one native
               frame early (non-causal).
-            - "zoh": zero-order hold, the last sample at or before the stimulus frame. Causal for samples that
-              are instantaneous values (e.g. dF/F). Adds 0 to 1 native frame of delay (half a frame on average).
-            - "zoh_half_frame": zero-order hold that starts half a native frame after each sample. Causal when
-              each sample summarises the frame-long bin centred on its time, as CASCADE spike rates do (spikes
-              binned to the nearest frame). Adds half a frame to 1.5 frames of delay (one frame on average).
+            - "zoh": zero-order hold, the last sample at or before the stimulus frame. Adds no look-ahead for
+              samples that are instantaneous values (e.g. dF/F). CASCADE bins spikes to the nearest frame, so a
+              spike-rate sample also covers the half frame after its time, and that much look-ahead remains.
+              Adds 0 to 1 native frame of delay (half a frame on average).
+            - "zoh_half_frame": zero-order hold that starts half a native frame after each sample, which also
+              removes the look-ahead of CASCADE's nearest-frame binning. Adds half a frame to 1.5 frames of
+              delay (one frame on average).
+            No method removes look-ahead that is already in the traces themselves, such as a symmetric
+            smoothing kernel or the temporal blur of the spike inference.
             Grid points before the first sample (for "zoh_half_frame": before its hold starts) take the first
             sample's value, as `np.interp` does.
 
@@ -313,6 +317,8 @@ def _resample_trace(
     target_times: np.ndarray, times: np.ndarray, values: np.ndarray, method: UpsampleMethod
 ) -> np.ndarray:
     """Resample one native-rate trace onto `target_times` (see `upsample_traces` for the methods)."""
+    if times.shape != values.shape:
+        raise ValueError(f"Trace times and values must have the same shape, got {times.shape} and {values.shape}.")
     if method == "linear":
         return np.interp(target_times, times, values)
     if method == "zoh_half_frame":

@@ -196,3 +196,10 @@ def test_hydra_config_exposes_method():
     config = OmegaConf.load(HOEFLING_DATA_IO_CONFIG)
 
     assert config.responses.upsample_method == "linear"
+
+
+@pytest.mark.parametrize("method", ["linear", "zoh", "zoh_half_frame"])
+def test_mismatched_times_and_values_raise(method):
+    times, values = _step_roi()
+    with pytest.raises(ValueError):
+        _upsample_one(times[:-5], values, method)

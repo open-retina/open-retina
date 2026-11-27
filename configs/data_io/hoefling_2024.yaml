@@ -13,8 +13,9 @@ responses:
   _target_: openretina.data_io.hoefling_2024.responses.make_final_responses
   _convert_: object
   response_type: "natural"
-  # How the ~7.8 Hz traces are put on the 30 Hz stimulus grid: "linear" (default, can lead the stimulus by up
-  # to one imaging frame), "zoh" (causal hold) or "zoh_half_frame" (causal hold for CASCADE spike rates).
+  # How the ~7.8 Hz traces are put on the 30 Hz stimulus grid: "linear" (default; can lead the stimulus by up
+  # to one imaging frame), "zoh" (hold; no look-ahead for dF/F, up to half a frame on CASCADE spikes) or
+  # "zoh_half_frame" (hold starting half a frame late; also removes CASCADE's binning look-ahead).
   # See openretina.data_io.hoefling_2024.responses.upsample_traces.
   upsample_method: "linear"
   data_dict:
