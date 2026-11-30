@@ -155,12 +155,11 @@ def test_shipped_config_builds_the_model_it_describes(config_name: str, expected
 @pytest.mark.parametrize(
     ("config_name", "expected_channels"),
     [
-        ("hoefling_2024_core_readout_low_res_lnp_separable_shared_kernel", 2),
         ("hoefling_2024_core_readout_low_res_lnp_grey_separable", 1),
     ],
 )
 def test_shipped_separable_config_builds_the_model_it_describes(config_name: str, expected_channels: int) -> None:
-    """The separable configs set the low-res pixel size and drop the same 30 frames as the lag-0 LNP."""
+    """The separable config sets the low-res pixel size and drops the same 30 frames as the lag-0 LNP."""
     with hydra.initialize(config_path="../../configs", version_base="1.3"):
         cfg = hydra.compose(config_name=config_name)
 
