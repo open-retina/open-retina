@@ -1,12 +1,13 @@
 """Space-time separable LNP readout: a rank-1 spatiotemporal filter per neuron."""
 
+import pytest
 import torch
 import torch.nn.functional as F
 from einops import rearrange
 from omegaconf import OmegaConf
 
 from openretina.models.core_readout import UnifiedCoreReadout
-from openretina.modules.readout.linear_nonlinear_poison import SeparableLNPReadout
+from openretina.modules.readout.linear_nonlinear_poison import LNPReadout, SeparableLNPReadout
 
 IN_SHAPE = (1, 40, 12, 10)  # channels time height width, as the readout sees it
 N_NEURONS = 3
@@ -66,6 +67,26 @@ def test_regularizer_is_finite_and_differentiable() -> None:
     assert torch.isfinite(regularization)
     assert readout.spatial_kernel.weight.grad is not None
     assert readout.temporal_kernel.weight.grad is not None
+
+
+def test_a_disabled_temporal_penalty_is_not_computed() -> None:
+    """With laplace_padding=0 the temporal Laplacian needs 3 taps; at weight 0 a 2-tap kernel must still train."""
+    readout = SeparableLNPReadout(
+        in_shape=IN_SHAPE, outdims=N_NEURONS, temporal_kernel_size=2, laplace_padding=0, smooth_weight_temporal=0.0
+    )
+    with torch.no_grad():
+        readout.forward(torch.rand(2, *IN_SHAPE))
+    assert torch.isfinite(readout.regularizer())
+
+
+@pytest.mark.parametrize("readout_cls", [LNPReadout, SeparableLNPReadout])
+def test_penalties_with_weight_zero_do_not_reach_the_loss(readout_cls, monkeypatch) -> None:
+    """A weight-0 penalty is skipped, so even a NaN from it (0 * NaN = NaN) cannot poison the loss."""
+    readout = readout_cls(in_shape=IN_SHAPE, outdims=N_NEURONS, smooth_weight=0.0, sparse_weight=0.0)
+    monkeypatch.setattr(readout, "laplace", lambda: torch.tensor(float("nan")))
+    monkeypatch.setattr(readout, "weights_l1", lambda average=True: torch.tensor(float("nan")))
+
+    assert readout.regularizer() == 0.0
 
 
 def build_greyscale_model() -> UnifiedCoreReadout:
