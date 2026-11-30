@@ -81,7 +81,13 @@ class LNPReadout(Readout):
         return self._smooth_reg_fn(self.inner_product_kernel.weight.squeeze(2))
 
     def regularizer(self, **kwargs):
-        return self.smooth_weight * self.laplace() + self.sparse_weight * self.weights_l1()
+        # A penalty with weight 0 is not computed: at weight 0 it could still fail, or turn the loss into NaN (0 * NaN)
+        penalty = torch.zeros((), device=self.inner_product_kernel.weight.device)
+        if self.smooth_weight != 0:
+            penalty = penalty + self.smooth_weight * self.laplace()
+        if self.sparse_weight != 0:
+            penalty = penalty + self.sparse_weight * self.weights_l1()
+        return penalty
 
     @staticmethod
     def _build_channel_montage(channel_weights: np.ndarray, padding: int = 1) -> np.ndarray:
@@ -244,11 +250,16 @@ class SeparableLNPReadout(Readout):
         return self._temporal_smooth_reg_fn(self.temporal_kernel.weight)
 
     def regularizer(self, **kwargs):
-        return (
-            self.smooth_weight * self.laplace()
-            + self.smooth_weight_temporal * self.temporal_laplace()
-            + self.sparse_weight * self.weights_l1()
-        )
+        # As in LNPReadout, a penalty with weight 0 is not computed. This matters for the temporal Laplacian: with
+        # laplace_padding=0 it needs at least 3 temporal taps and would fail on shorter kernels even at weight 0.
+        penalty = torch.zeros((), device=self.spatial_kernel.weight.device)
+        if self.smooth_weight != 0:
+            penalty = penalty + self.smooth_weight * self.laplace()
+        if self.smooth_weight_temporal != 0:
+            penalty = penalty + self.smooth_weight_temporal * self.temporal_laplace()
+        if self.sparse_weight != 0:
+            penalty = penalty + self.sparse_weight * self.weights_l1()
+        return penalty
 
     def _plot_weight_for_neuron(
         self,
