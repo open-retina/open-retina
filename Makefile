@@ -54,7 +54,6 @@ test-notebooks:  # ignore compute and disk space heavy notebooks
 		--ignore-glob='notebooks/vector_field_analysis*.ipynb' \
 		--ignore-glob='notebooks/new_datasets_guide*.ipynb' \
 		--ignore-glob='notebooks/qiu_2026_*.ipynb' \
-		--ignore-glob='notebooks/eval_hoefling_2024_lnp_grey.ipynb' \
 		--ignore-glob='notebooks/compare_hoefling_2024_sc_lnp_grey.ipynb' \
 		--ignore-glob='notebooks/supplementary_figure_hoefling_2024_predictions.ipynb' \
 		notebooks/
