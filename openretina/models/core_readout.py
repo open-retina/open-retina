@@ -36,7 +36,6 @@ _MODEL_NAME_TO_REMOTE_LOCATION = {
     "goldin_2022_axolotl": f"{_HUGGINGFACE_CHECKPOINTS_BASE_PATH}/2026-03-09/goldin_2022_axolotl.ckpt",
     "goldin_2022_mouse": f"{_HUGGINGFACE_CHECKPOINTS_BASE_PATH}/2026-03-09/goldin_2022_mouse.ckpt",
     # LNP readouts on a DummyCore (smooth_weight=3e4); the greyscale variant averages green and UV in the core.
-    # 2026-09-07: the 2026-08-25 weights re-saved with retina_pixel_size_um corrected from 12.5 to 50.
     "hoefling_2024_lnp_low_res": f"{_HUGGINGFACE_CHECKPOINTS_BASE_PATH}/2026-09-07/hoefling_2024_lnp_low_res.ckpt",
     "hoefling_2024_lnp_low_res_grey_scale": (
         f"{_HUGGINGFACE_CHECKPOINTS_BASE_PATH}/2026-09-07/hoefling_2024_lnp_low_res_grey_scale.ckpt"
