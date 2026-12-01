@@ -12,9 +12,9 @@ from openretina.utils.h5_handling import load_h5_into_dict
 
 CONFIG_DIR = Path(__file__).parents[2] / "configs"
 HF_RESPONSES = "https://huggingface.co/datasets/open-retina/open-retina/resolve/main/euler_lab/hoefling_2024/responses/"
-CASCADEFIX_CONFIGS = [
-    ("hoefling_2024_core_readout_high_res_cascadefix", "hoefling_2024_core_readout_high_res"),
-    ("hoefling_2024_core_readout_low_res_cascadefix", "hoefling_2024_core_readout_low_res"),
+ZOH_UPSAMPLING_CONFIGS = [
+    ("hoefling_2024_core_readout_high_res_zoh_upsampling", "hoefling_2024_core_readout_high_res"),
+    ("hoefling_2024_core_readout_low_res_zoh_upsampling", "hoefling_2024_core_readout_low_res"),
 ]
 # Root attributes of the 2026-11-27 export (values shortened); the 2024 export has none.
 EXPORT_ROOT_ATTRS = {
@@ -50,8 +50,8 @@ def test_filter_responses_ignores_file_level_attributes(tmp_path, root_attrs):
     np.testing.assert_array_equal(filtered["session_1_ventral1_20200226"]["group_assignment"], [1, 2])
 
 
-@pytest.mark.parametrize("config_name, base_config_name", CASCADEFIX_CONFIGS)
-def test_cascadefix_config_points_at_new_export_with_delayed_hold(config_name, base_config_name):
+@pytest.mark.parametrize("config_name, base_config_name", ZOH_UPSAMPLING_CONFIGS)
+def test_zoh_upsampling_config_points_at_new_export_with_delayed_hold(config_name, base_config_name):
     overrides = ["paths.cache_dir=/tmp", "paths.output_dir=/tmp"]
     with hydra.initialize_config_dir(config_dir=str(CONFIG_DIR), version_base="1.3"):
         cfg = hydra.compose(config_name=config_name, overrides=overrides)

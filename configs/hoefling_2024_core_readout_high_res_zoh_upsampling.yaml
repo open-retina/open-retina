@@ -1,0 +1,19 @@
+# zoh = zero-order hold: each response sample is held constant until the next one, instead of interpolated linearly.
+# hoefling_2024_core_readout_high_res with zero-order-hold upsampling of the responses to the 30 Hz stimulus grid.
+# The hold starts half an imaging frame after each sample ("zoh_half_frame"), so that neither the upsampling nor
+# CASCADE's nearest-frame binning lets a response lead its stimulus (see
+# openretina.data_io.hoefling_2024.responses.upsample_traces).
+# Uses the 2026-11-27 export of the responses, whose CASCADE spikes come from the fixed CASCADE code (the 2024 export
+# placed every estimate one imaging frame early); sessions, ROIs, ROI order and all other data are as in 2024.
+defaults:
+  - hoefling_2024_core_readout_high_res
+  - _self_
+
+exp_name: hoefling_2024_core_readout_high_res_zoh_upsampling
+
+data_io:
+  responses:
+    upsample_method: "zoh_half_frame"
+
+paths:
+  responses_path: "https://huggingface.co/datasets/open-retina/open-retina/resolve/main/euler_lab/hoefling_2024/responses/rgc_natstim_2026-11-27_cascadefix.zip"
