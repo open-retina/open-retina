@@ -1,6 +1,6 @@
 import warnings
 from copy import deepcopy
-from typing import Literal, Optional, no_type_check
+from typing import Literal, Optional, get_args, no_type_check
 
 import numpy as np
 import torch
@@ -230,6 +230,10 @@ def compute_test_responses(
     return responses_train_and_val.T, responses_test.T, np.asarray(test_responses_by_trial)
 
 
+UpsampleMethod = Literal["linear", "zoh", "zoh_half_frame"]
+_UPSAMPLE_METHODS: tuple[str, ...] = get_args(UpsampleMethod)
+
+
 def upsample_traces(
     triggertimes,
     traces,
@@ -237,9 +241,13 @@ def upsample_traces(
     stim_id: int,
     target_fr: int = 30,
     norm_by_std: bool = True,
+    upsample_method: UpsampleMethod = "linear",
 ) -> np.ndarray:
     """
     Upsamples the traces based on the stimulus type.
+
+    Each 30 Hz grid point is the onset time of a stimulus frame. Each native sample is placed at its own
+    (per-ROI) trace time.
 
     Args:
         triggertimes (list): List of trigger times.
@@ -247,13 +255,33 @@ def upsample_traces(
         tracestimes (list): List of trace times.
         stim_id (int): Stimulus ID.
         target_fr (int, optional): Target frame rate for upsampling. Default is 30.
+        norm_by_std (bool, optional): Divide each upsampled trace by its standard deviation. Default is True.
+        upsample_method (str, optional): How to fill the stimulus frames between native samples.
+            - "linear" (default): linear interpolation between neighbouring samples. A stimulus frame between
+              samples k and k+1 already contains part of sample k+1, so responses can start up to one native
+              frame early (non-causal).
+            - "zoh": zero-order hold, the last sample at or before the stimulus frame. Adds no look-ahead for
+              samples that are instantaneous values (e.g. dF/F). CASCADE bins spikes to the nearest frame, so a
+              spike-rate sample also covers the half frame after its time, and that much look-ahead remains.
+              Adds 0 to 1 native frame of delay (half a frame on average).
+            - "zoh_half_frame": zero-order hold that starts half a native frame after each sample, which also
+              removes the look-ahead of CASCADE's nearest-frame binning. Adds half a frame to 1.5 frames of
+              delay (one frame on average).
+            No method removes look-ahead that is already in the traces themselves, such as a symmetric
+            smoothing kernel or the temporal blur of the spike inference.
+            Grid points before the first sample (for "zoh_half_frame": before its hold starts) take the first
+            sample's value, as `np.interp` does.
 
     Returns:
         numpy.ndarray: Upsampled responses.
 
     Raises:
         NotImplementedError: If the stimulus ID is not implemented.
+        ValueError: If the upsample method is unknown.
     """
+    if upsample_method not in _UPSAMPLE_METHODS:
+        raise ValueError(f"Unknown upsample_method {upsample_method!r}; expected one of {_UPSAMPLE_METHODS}.")
+
     if stim_id == 1:
         # Chirp: each chirp has two triggers, one at the start and one 5s later, after a 2s OFF and 3s full field ON.
         # We need only the first trigger of each chirp for the upsampling.
@@ -265,16 +293,17 @@ def upsample_traces(
         # It is a bit more because each trigger has a duration of 3 frames at 60Hz, so around 50 ms.
         upsampled_triggertimes = _upsample_triggertimes(4.054001, 4.1, triggertimes, target_fr)
     elif stim_id == 5:
-        # Movie stimulus
-        # 4.966666 is the time between triggers in the movie stimulus.
-        # It is not exactly 5s because it is not a perfect world :)
+        # Movie stimulus: one trigger every 150 frames (5 s nominal; measured ~5.004 s).
+        # 4.9666667 = 149 / 30 is the onset of the last of the 150 frames after each trigger.
         upsampled_triggertimes = _upsample_triggertimes(4.9666667, 5, triggertimes, target_fr)
     else:
         raise NotImplementedError(f"Stimulus ID {stim_id} not implemented")
 
     upsampled_responses = np.zeros((traces.shape[0], len(upsampled_triggertimes)))
     for i in range(traces.shape[0]):
-        upsampled_responses[i] = np.interp(upsampled_triggertimes, tracestimes[i].ravel(), traces[i].ravel())
+        upsampled_responses[i] = _resample_trace(
+            upsampled_triggertimes, tracestimes[i].ravel(), traces[i].ravel(), upsample_method
+        )
 
     if norm_by_std:
         upsampled_responses = upsampled_responses / np.std(
@@ -282,6 +311,20 @@ def upsample_traces(
         )  # normalize response std
 
     return upsampled_responses
+
+
+def _resample_trace(
+    target_times: np.ndarray, times: np.ndarray, values: np.ndarray, method: UpsampleMethod
+) -> np.ndarray:
+    """Resample one native-rate trace onto `target_times` (see `upsample_traces` for the methods)."""
+    if times.shape != values.shape:
+        raise ValueError(f"Trace times and values must have the same shape, got {times.shape} and {values.shape}.")
+    if method == "linear":
+        return np.interp(target_times, times, values)
+    if method == "zoh_half_frame":
+        times = times + 0.5 * np.median(np.diff(times))
+    last_sample_idx = np.searchsorted(times, target_times, side="right") - 1
+    return values[np.clip(last_sample_idx, 0, None)]
 
 
 def _upsample_triggertimes(stim_empirical_duration, stim_theoretical_duration, triggertimes, target_fr):
@@ -408,9 +451,18 @@ def make_final_responses(
     qi_logic: Literal["and", "or"] = "or",
     scale_traces: float = 1.0,
     norm_by_std: bool = True,
+    upsample_method: UpsampleMethod = "linear",
 ):
     upsampled_data_dict = upsample_all_responses(
-        data_dict, response_type, trace_type, d_qi, chirp_qi, qi_logic, scale_traces, norm_by_std
+        data_dict,
+        response_type,
+        trace_type,
+        d_qi,
+        chirp_qi,
+        qi_logic,
+        scale_traces,
+        norm_by_std,
+        upsample_method=upsample_method,
     )
 
     responses_dictionary = {}
@@ -446,6 +498,7 @@ def upsample_all_responses(
     qi_logic: Literal["and", "or"] = "or",
     scale_traces: float = 1.0,
     norm_by_std: bool = True,
+    upsample_method: UpsampleMethod = "linear",
 ) -> dict:
     """
     Converts inferred spikes into final responses by upsampling the traces of all sessions of a given response_type.
@@ -454,6 +507,7 @@ def upsample_all_responses(
     Args:
         data_dict (dict): A dictionary containing the data.
         response_type (str, optional): The type of response. Defaults to "natural".
+        upsample_method (str, optional): "linear" (default), "zoh" or "zoh_half_frame". See `upsample_traces`.
 
     Returns:
         dict: The updated data dictionary with final responses.
@@ -507,6 +561,7 @@ def upsample_all_responses(
                 tracestimes=tracestimes,
                 stim_id=stim_id,
                 norm_by_std=norm_by_std,
+                upsample_method=upsample_method,
             )
             * scale_traces
         )
@@ -573,6 +628,10 @@ def filter_responses(
 
     def get_n_neurons(all_responses) -> int:
         return sum(len(field["group_assignment"]) for field in all_responses.values())
+
+    # Exports can carry file-level metadata (e.g. the CASCADE version) as root attributes, which
+    # `load_h5_into_dict` puts next to the sessions. Keep only the sessions.
+    all_responses = {key: value for key, value in all_responses.items() if isinstance(value, dict)}
 
     original_neuron_count = get_n_neurons(all_responses)
     print_verbose(f"Original dataset contains {original_neuron_count} neurons over {len(all_responses)} fields")
