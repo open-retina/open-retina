@@ -629,6 +629,10 @@ def filter_responses(
     def get_n_neurons(all_responses) -> int:
         return sum(len(field["group_assignment"]) for field in all_responses.values())
 
+    # Exports can carry file-level metadata (e.g. the CASCADE version) as root attributes, which
+    # `load_h5_into_dict` puts next to the sessions. Keep only the sessions.
+    all_responses = {key: value for key, value in all_responses.items() if isinstance(value, dict)}
+
     original_neuron_count = get_n_neurons(all_responses)
     print_verbose(f"Original dataset contains {original_neuron_count} neurons over {len(all_responses)} fields")
     print_verbose(" ------------------------------------ ")
