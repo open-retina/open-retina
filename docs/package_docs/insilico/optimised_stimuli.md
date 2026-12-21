@@ -21,7 +21,7 @@ objective = IncreaseObjective(
     response_reducer=SliceMeanReducer(axis=0, start=10, length=10),
 )
 
-# Initialise random stimulus with a variance of 0.1
+# Initialise random stimulus with a standard deviation of 0.1
 stimulus = torch.randn(model.stimulus_shape(time_steps=40), requires_grad=True)
 stimulus.data = stimulus.data * 0.1
 

@@ -1,6 +1,9 @@
 ---
 title: Quick Start
 ---
+
+# Quick Start
+
 After installing `openretina` (see [installation](./installation.md)), we will now showcase a few features of the library by loading a pre-trained model, using it to predict neural activity, and visualizing the model's internal weights.
 
 ## Loading a Pre-trained Model
@@ -33,6 +36,8 @@ responses = model.forward(random_stimulus)
 print(f"Model predicted responses shape: {responses.shape}")
 ```
 
+Without a `data_key`, the model returns the predictions for the neurons of all recording sessions, concatenated along the last axis. To predict only the neurons of one session, pass its key, for example `model.forward(random_stimulus, data_key=model.readout.readout_keys()[0])`.
+
 ## Visualizing Model Components
 
 The models in openretina use a Core+Readout architecture.
@@ -55,7 +60,7 @@ readout_figure = model.readout[session_key].plot_weight_for_neuron(5)
 readout_figure.show()
 ```
 
-# Next Steps
+## Next Steps
 
 Now that you're familiar with the basics, you can continue to learn about:
 

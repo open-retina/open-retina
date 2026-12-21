@@ -45,7 +45,7 @@ from openretina.data_io.maheswaranathan_2023.stimuli import load_all_stimuli
 # Mirror: OpenRetina HuggingFace hub
 
 movies_dictionary = load_all_stimuli(
-    base_data_path=...,          # Path to the "ganglion_cell_data" folder in the archive
+    base_data_path=...,          # Path to the extracted "neural_code_data" folder (or the Hugging Face zip URL)
     stim_type="naturalscene",   # "whitenoise" is also available
     normalize_stimuli=True,      # Recommended for stable training
 )
@@ -56,11 +56,12 @@ The resulting dictionary maps session names to `MoviesTrainTestSplit` objects:
 ```python
 {
     "15-10-07": MoviesTrainTestSplit(train=numpy.ndarray(shape=(1, 359802, 50, 50)),
-                                      test=numpy.ndarray(shape=(1, 5996, 50, 50)),
+                                      test_dict={"test": numpy.ndarray(shape=(1, 5996, 50, 50))},
                                       stim_id="naturalscene",
                                       random_sequences=None,
                                       norm_mean=51.4911,
-                                      norm_std=53.6271),
+                                      norm_std=53.6271,
+                                      test_behavior_by_repeat_dict={}),
     "15-11-21a": MoviesTrainTestSplit(...),
     "15-11-21b": MoviesTrainTestSplit(...),
 }
@@ -104,8 +105,9 @@ Typical output looks like:
 ```python
 {
     "15-10-07": ResponsesTrainTestSplit(train=numpy.ndarray(shape=(9, 359802)),
-                                          test=numpy.ndarray(shape=(9, 5997)),
-                                          test_by_trial=None,
+                                          test_dict={"test": numpy.ndarray(shape=(9, 5997))},
+                                          test_by_trial=numpy.ndarray(shape=(trials, 9, 5997)),
+                                          test_by_trial_dict={"test": numpy.ndarray(shape=(trials, 9, 5997))},
                                           stim_id="naturalscene",
                                           session_kwargs={}),
     "15-11-21a": ResponsesTrainTestSplit(...),
@@ -161,7 +163,7 @@ For guidance on how these dataloaders plug into the training loop, refer back to
 
 If your lab's export format is still evolving, it can be simpler to adapt the preprocessing pipeline than to maintain custom Python loaders. `openretina` therefore ships with a reference HDF5 structure that works out-of-the-box with the utilities above.
 
-Each session lives in its own `.hdf5` file, while the corresponding stimuli are stored as NumPy arrays under a `stimuli/` subdirectory.
+Each session lives in its own `.hdf5` (or `.h5`) file, while the corresponding stimuli are stored as NumPy arrays under a `stimuli/` subdirectory.
 
 You can generate synthetic data that matches the expected layout via the command-line interface (see the [CLI reference](./command_line.md)):
 
@@ -173,7 +175,20 @@ openretina create-data --help
 openretina create-data ./test_data --num-colors 3 --num-stimuli 4 --num-sessions 2
 ```
 
-Running this command produces two `.hdf5` files—one per session—in `test_data/`, plus stimulus files under `test_data/stimuli/`. Each HDF5 file contains a `session_info` attribute where you can store metadata such as cell types.
+Running this command produces two `.hdf5` files—one per session—in `test_data/`, plus stimulus files under `test_data/stimuli/`. The reader (`openretina.data_io.h5_dataset_reader`) expects this layout:
+
+```text
+test_data/
+├── stimuli/
+│   └── <stimulus_name>.npy        # (channels, time, height, width), shared by all sessions
+├── <session_name>.hdf5            # one file per session (.h5 also works); the file name is the session name
+│   ├── responses_<stimulus_name>  # (neurons, time): one dataset per stimulus shown in this session
+│   ├── stimulus_<stimulus_name>   # optional: session-specific version of stimuli/<stimulus_name>.npy
+│   └── session_info/              # optional group: each dataset (e.g. celltypes) is passed on as session metadata
+└── ...
+```
+
+Responses whose stimulus name is not listed in `test_names` are concatenated in time to form the training split; the listed ones become named test stimuli.
 
 To keep stimuli and responses aligned, ensure they share the same sampling frequency and number of temporal bins. All stimuli should also have identical channel counts and spatial dimensions. Once exported, the data can be loaded with the helpers in `openretina.data_io.h5_dataset_reader` and used directly in existing configuration files (for example the `hoefling_2024` setup described in [Hoefling et al., 2024](./datasets/hoefling_2024.md)).
 

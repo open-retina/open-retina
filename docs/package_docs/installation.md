@@ -11,7 +11,7 @@ title: Installation
 `openretina` requires:
 
 - Python 3.10 or higher
-- PyTorch 2.0 or higher
+- PyTorch 2.1 or higher
 - CUDA-compatible GPU (recommended for training)
 
 ## Recommended paths
@@ -101,7 +101,6 @@ print("mps_available:", hasattr(torch.backends, "mps") and torch.backends.mps.is
 Then verify OpenRetina by loading a pre-trained model and running a forward pass:
 
 ```python
-import openretina
 import torch
 
 # Check if GPU is available
@@ -111,8 +110,8 @@ print(f"Using device: {device}")
 from openretina.models import load_core_readout_from_remote
 # Load a small pre-trained model
 model = load_core_readout_from_remote("hoefling_2024_low_res", device)
-# Run forward pass
-responses = model.forward(torch.rand(model.stimulus_shape(time_steps=50)))
+# Run forward pass (the input must be on the same device as the model)
+responses = model.forward(torch.rand(model.stimulus_shape(time_steps=50), device=device))
 ```
 
 ## Next Steps

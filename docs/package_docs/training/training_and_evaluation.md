@@ -44,10 +44,10 @@ During `trainer.test`, the model runs in evaluation mode (`model.eval()`) and me
 
 Beyond the losses embedded in each model, `openretina` provides richer evaluation utilities under `openretina.eval`:
 
-* **Leave-One-Out (Jackknife) Oracle**: estimates an upper bound on achievable correlation by averaging all but one repeat of the same stimulus before comparison \[Lurz et al., 2022].
-* **Fraction of Explainable Variance Explained (FEVE)**: measures the proportion of stimulus-driven variance captured by the model \[Cadena et al., 2019].
+* **Leave-One-Out (Jackknife) Oracle** (`openretina.eval.oracles.oracle_corr_jackknife`): estimates an upper bound on achievable correlation by averaging all but one repeat of the same stimulus before comparison \[Lurz et al., 2022].
+* **Fraction of Explainable Variance Explained (FEVE)** (`openretina.eval.metrics.feve`): measures the proportion of stimulus-driven variance captured by the model \[Cadena et al., 2019].
 
-These helpers accept the same stimulus/response dictionaries used for training and can be run after `trainer.test` to generate publication-ready scores.
+These helpers work on NumPy arrays of repeated responses shaped `(frames, repeats, neurons)`, not on the dictionaries used for training; `feve` additionally takes the model predictions, shaped `(frames, repeats, neurons)` or `(frames, neurons)`. The [`openretina eval`](../command_line.md) command computes both per neuron for a trained model, whenever the evaluated split has repeated trials.
 
 ## Putting It Together
 

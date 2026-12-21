@@ -20,6 +20,8 @@ Use this artificial data to train a new model from scratch with the provided con
 
 ## Train a model
 
+`openretina train` and `openretina eval` take Hydra configs. Without `--config-name` they use `hoefling_2024_core_readout_high_res`. Without `--config-path` they look for the `configs/` folder of a source checkout, which the PyPI package does not include; see [Running the Script](training/unified_training.md#running-the-script).
+
 ### Train with local HDF5-style data
 
 ```bash

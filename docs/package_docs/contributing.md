@@ -59,9 +59,11 @@ We appreciate the following types of contributions:
    ```
    `make install-dev` performs both the uv installation and hook setup.
 
-3. **For model development**, also install:
+3. **For the models that depend on `neuralpredictors`** (`openretina/models/dev.py` and
+   `openretina/legacy/dev_models.py`), also install the `devmodels` extra. Keep `--extra dev`:
+   `uv sync` removes every extra you do not list.
    ```bash
-   uv sync --extra devmodels
+   uv sync --extra dev --extra devmodels
    # or:
    pip install -e ".[devmodels]"
    ```

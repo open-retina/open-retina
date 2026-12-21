@@ -6,6 +6,9 @@ title: Code Style Guidelines
 
 This document outlines the coding conventions and style guidelines for `openretina`. Following these guidelines ensures consistency, readability, and maintainability across the codebase.
 
+!!! note
+    The code examples on this page illustrate style. Class names such as `CoreReadoutModel`, `ConvCore` and `GaussianReadout` are placeholders, not `openretina` classes. For the real model and module classes, see [Core-Readout Models](training/core_readout.md) and the [API reference](../api_reference/index.md).
+
 ## General Principles
 
 1. **Consistency**: Follow established patterns in the codebase
@@ -263,19 +266,19 @@ def process_stimuli(stimuli: torch.Tensor) -> torch.Tensor:
     """Process visual stimuli through preprocessing steps.
     
     Args:
-        stimuli: Input stimuli tensor of shape (batch, time, height, width, channels)
+        stimuli: Input stimuli tensor of shape (batch, channels, time, height, width)
         
     Returns:
-        Processed stimuli of shape (batch, time, height, width, channels)
+        Processed stimuli of shape (batch, channels, time, height, width)
     """
-    # stimuli: (batch, time, height, width, channels)
-    batch_size, n_frames, height, width, n_channels = stimuli.shape
+    # stimuli: (batch, channels, time, height, width)
+    batch_size, n_channels, n_frames, height, width = stimuli.shape
     
     # Normalize to [0, 1]
     stimuli_norm = stimuli / 255.0
     
     # Apply temporal filtering
-    stimuli_filtered = temporal_filter(stimuli_norm)  # (batch, time, height, width, channels)
+    stimuli_filtered = temporal_filter(stimuli_norm)  # (batch, channels, time, height, width)
     
     return stimuli_filtered
 ```
@@ -307,7 +310,7 @@ class TestCoreReadoutModel:
     def test_forward_pass(self):
         """Test forward pass with dummy data."""
         model = CoreReadoutModel({'core': {'n_filters': 8}, 'readout': {'n_neurons': 10}})
-        stimuli = torch.randn(2, 50, 32, 32, 3)  # (batch, time, height, width, channels)
+        stimuli = torch.randn(2, 3, 50, 32, 32)  # (batch, channels, time, height, width)
         
         responses = model(stimuli)
         
@@ -318,7 +321,7 @@ class TestCoreReadoutModel:
     def test_different_batch_sizes(self, batch_size):
         """Test model works with different batch sizes."""
         model = CoreReadoutModel({'core': {'n_filters': 8}, 'readout': {'n_neurons': 10}})
-        stimuli = torch.randn(batch_size, 10, 16, 16, 3)
+        stimuli = torch.randn(batch_size, 3, 10, 16, 16)  # (batch, channels, time, height, width)
         
         responses = model(stimuli)
         
@@ -336,8 +339,7 @@ openretina/
 ├── __init__.py
 ├── models/
 │   ├── __init__.py
-│   ├── base.py              # Base classes
-│   ├── core_readout.py      # Specific model implementations
+│   ├── core_readout.py      # Base class and core-readout model implementations
 │   └── linear_nonlinear.py
 ├── modules/
 │   ├── __init__.py
@@ -350,7 +352,7 @@ openretina/
 │   └── hoefling_2024/       # Dataset-specific loaders
 └── utils/
     ├── __init__.py
-    └── visualization.py     # Utility functions
+    └── plotting.py          # Utility functions
 ```
 
 ### File Naming
@@ -437,6 +439,7 @@ for i in range(predictions.shape[0]):
 ### Branch Naming
 
 Use descriptive branch names:
+
 - `feature/dataset-karamanlis-2024`
 - `bugfix/gpu-memory-leak`
 - `docs/api-reference-update`

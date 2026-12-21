@@ -26,5 +26,5 @@ The lower part of the panel shows the readout mask, which determines which spati
 d) Response tuning maps ([Page](./response_tuning.md)): We can evaluate the model neurons along directions in stimulus space that we are interested in by changing stimulus parameters corresponding to those directions and examining model responses.
 In this example, we examined the directions along which green and UV temporal contrast selectivities, respectively, change from negative to positive.
 
-Not shown: Local Spike Triggered Average ([Page](./lsta.md)): Given a specific stimulus, we can analyse in which directions of the stimulus space the response of a modelled neuron increases most.
+Not shown: Local Spike-Triggered Average ([Page](./lsta.md)): Given a specific stimulus, we can analyse in which directions of the stimulus space the response of a modelled neuron increases most.
 This is mathematically equivalent to evaluating the gradient of the activity with respect to the stimulus, and experimentally equivalent to evaluating the local spike-triggered average (see [Goldin, Nature Communications, 2022](https://www.nature.com/articles/s41467-022-33242-8)).

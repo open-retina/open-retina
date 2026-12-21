@@ -22,24 +22,24 @@ The utils module contains:
 
 ::: openretina.utils.file_utils.get_local_file_path
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ::: openretina.utils.file_utils.optionally_download_from_url
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ::: openretina.utils.file_utils.unzip_and_cleanup
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ### Cache Management
 
 ::: openretina.utils.file_utils.get_cache_directory
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ## Plotting and Visualization
@@ -48,19 +48,19 @@ The utils module contains:
 
 ::: openretina.utils.plotting.plot_stimulus_composition
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ::: openretina.utils.plotting.save_stimulus_to_mp4_video
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ### Video Processing
 
 ::: openretina.utils.plotting.undo_video_normalization
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ## HDF5 Data Handling
@@ -69,24 +69,24 @@ The utils module contains:
 
 ::: openretina.utils.h5_handling.load_h5_into_dict
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ::: openretina.utils.h5_handling.load_dataset_from_h5
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ### Data Structure Exploration
 
 ::: openretina.utils.h5_handling.print_h5_structure
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ::: openretina.utils.h5_handling.h5_to_folders
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ## Model Utilities
@@ -95,12 +95,12 @@ The utils module contains:
 
 ::: openretina.utils.model_utils.eval_state
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ::: openretina.utils.model_utils.OptimizerResetCallback
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ## Video Analysis
@@ -109,24 +109,24 @@ The utils module contains:
 
 ::: openretina.utils.video_analysis.calculate_fft
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ::: openretina.utils.video_analysis.weighted_main_frequency
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ::: openretina.utils.video_analysis.decompose_kernel
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ### Filtering
 
 ::: openretina.utils.video_analysis.butter_lowpass_filter
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ## Miscellaneous Utilities
@@ -135,14 +135,14 @@ The utils module contains:
 
 ::: openretina.utils.misc.set_seed
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ### Output Capture
 
 ::: openretina.utils.capture_output.CaptureOutputAndWarnings
     options:
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
 
 ## Usage Examples
@@ -199,7 +199,7 @@ save_stimulus_to_mp4_video(
 ### HDF5 Data Handling
 
 ```python
-from openretina.utils.h5_handling import load_h5_into_dict, print_h5_structure
+from openretina.utils.h5_handling import load_dataset_from_h5, load_h5_into_dict, print_h5_structure
 
 # Explore HDF5 file structure
 print_h5_structure("data/responses.h5")
@@ -213,13 +213,8 @@ for key, value in data_dict.items():
     else:
         print(f"  {key}: {type(value)}")
 
-# Load with specific group
-responses_data = load_dataset_from_h5(
-    "data/responses.h5",
-    dataset_key="session1/responses",
-    start_idx=0,
-    end_idx=1000
-)
+# Load a single dataset by its path inside the file
+responses_data = load_dataset_from_h5("data/responses.h5", "session1/responses")
 ```
 
 ### Model Training Utilities
@@ -390,22 +385,19 @@ urls = [
 # processed_files = process_multiple_files(urls, "output_data/")
 ```
 
-### Custom Output Capture
+### Suppressing Output and Warnings
+
+`CaptureOutputAndWarnings` silences stdout, stderr, warnings and IPython display output (for example progress bars) inside the block. The captured text is discarded, not returned.
 
 ```python
 from openretina.utils.capture_output import CaptureOutputAndWarnings
 import warnings
 
-# Capture both stdout and warnings
-with CaptureOutputAndWarnings() as captured:
-    print("This will be captured")
-    warnings.warn("This warning will be captured")
-    print("More output")
+with CaptureOutputAndWarnings():
+    print("This is not shown")
+    warnings.warn("This warning is suppressed")
 
-print("Captured stdout:")
-print(captured.stdout)
-print("\nCaptured warnings:")
-print(captured.warnings)
+print("Output is shown again after the block")
 ```
 
 ### Configuration and Constants
@@ -424,9 +416,8 @@ print(f"GIN repository base URL: {GIN_BASE_URL}")
 ## Performance Tips
 
 1. **File Caching**: Downloaded files are automatically cached to avoid repeated downloads
-2. **HDF5 Loading**: Use `start_idx` and `end_idx` parameters to load only needed data portions
-3. **Video Rendering**: Adjust FPS and quality settings for video output based on needs
-4. **Memory Management**: Large visualizations can consume significant memory; consider reducing resolution
+2. **Video Rendering**: Adjust FPS and quality settings for video output based on needs
+3. **Memory Management**: Large visualizations can consume significant memory; consider reducing resolution
 
 ## Troubleshooting
 
@@ -476,11 +467,8 @@ except Exception as e:
 Utilities can be configured through environment variables:
 
 ```bash
-# Set custom cache directory
-export OPENRETINA_CACHE_DIR="/path/to/cache"
-
-# Set download timeout
-export OPENRETINA_DOWNLOAD_TIMEOUT="60"
+# Set custom cache directory (default: ~/openretina_cache)
+export OPENRETINA_CACHE_DIRECTORY="/path/to/cache"
 
 # Set matplotlib backend for headless environments
 export MPLBACKEND="Agg"

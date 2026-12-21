@@ -44,11 +44,11 @@ OpenRetina uses Hydra composition so each config layer has one responsibility:
 - `model/*`: reusable model architecture defaults.
 - top-level `configs/*.yaml` ("outer configs"): select and combine the pieces above for one experiment.
 
-This separation is what lets you swap datasets, model definitions, and trainer settings without copying a single monolithic YAML file.
+This separation is what lets you swap datasets, model definitions, and trainer settings without copying a single monolithic YAML file. The list above covers the groups you edit most often; the [Configuration Layout](../training/unified_training.md#configuration-layout) section lists all of them (optimiser, learning-rate scheduler, trainer, logger, callbacks, evaluation, etc.).
 
 ## Minimal override examples
 
-These command-line overrides are often enough to start:
+These command-line overrides are often enough to start. They leave out `--config-path`, which you can only do in a source checkout (see [Running the Script](../training/unified_training.md#running-the-script)):
 
 ```bash
 # Change experiment name

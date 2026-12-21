@@ -10,7 +10,7 @@
 [![huggingface](https://huggingface.co/datasets/huggingface/badges/resolve/main/dataset-on-hf-sm.svg)](https://huggingface.co/datasets/open-retina/open-retina)
 
 Open-source repository containing neural network models of the retina.
-The models in this repository are inspired by and contain adapted code of [sinzlab/neuralpredictors](https://github.com/sinzlab/neuralpredictors). Accompanying preprint: [openretina: Collaborative Retina Modelling Across Datasets and Species](https://www.biorxiv.org/content/10.1101/2025.03.07.642012v1).
+The models in this repository are inspired by and contain adapted code of [sinzlab/neuralpredictors](https://github.com/sinzlab/neuralpredictors). Accompanying preprint: [openretina: Collaborative Retina Modelling Across Datasets and Species](https://doi.org/10.1101/2025.03.07.642012).
 
 ## Installation
 
@@ -35,7 +35,7 @@ cd open-retina
 uv sync --extra dev
 
 # Alternatively, install in editable mode via pip. 
-pip install -e .[dev]
+pip install -e ".[dev]"
 ```
 
 For GPU/backend-specific setup (CUDA, CPU-only, MPS), troubleshooting and verification steps, see the full docs:
@@ -54,7 +54,7 @@ responses = model.forward(torch.rand(model.stimulus_shape(time_steps=50)))
 ## Where should I start?
 
 - **I want to install and run a pre-trained model**: start with the [Quick Start docs](https://open-retina.org/package_docs/quickstart/).
-- **I want to train in a notebook**: start from [`notebooks/openretina_demo.ipynb`](https://github.com/open-retina/open-retina/blob/main/notebooks/openretina_demo.ipynb).
+- **I want to train in a notebook**: start from [`notebooks/training_hoefling_2024.ipynb`](https://github.com/open-retina/open-retina/blob/main/notebooks/training_hoefling_2024.ipynb).
 - **I want to train from CLI configs**: see [Unified Training Script](https://open-retina.org/package_docs/training/unified_training/).
 - **I want to add a new dataset**: start from [`notebooks/new_datasets_guide.ipynb`](https://github.com/open-retina/open-retina/blob/main/notebooks/new_datasets_guide.ipynb) and [Data I/O docs](https://open-retina.org/package_docs/data_io/).
 - **I want to contribute a model or code**: see [Contributing](https://open-retina.org/package_docs/contributing/) and [Development setup](https://open-retina.org/package_docs/development/).
@@ -88,7 +88,7 @@ make test-all
 
 ## Design decisions and structure
 
-With this repository we provide already pre-trained retina models that can be used for inference and intepretability out of the box, and dataloaders together with model architectures to train new models.
+With this repository we provide already pre-trained retina models that can be used for inference and interpretability out of the box, and dataloaders together with model architectures to train new models.
 For training new models, we rely on [pytorch lightning](https://lightning.ai/docs/pytorch/stable/) in combination with [hydra](https://hydra.cc/docs/intro/) to manage the configurations for training and dataloading.
 
 The openretina package is structured as follows:
@@ -96,9 +96,13 @@ The openretina package is structured as follows:
 * modules: pytorch modules that define layers and losses
 * models: pytorch lightning models that define models that can be trained and evaluated (i.e. models from specific papers)
 * data\_io: dataloaders to manage access of data to be used for training
-* insilico: Methods perform *insilico* experiments with above models
+* insilico: Methods to perform *insilico* experiments with above models
   * stimulus\_optimization: optimize inputs for neurons of above models according to interpretable objectives (e.g. most exciting inputs)
-  * future options: gradient analysis, data analysis
+  * tuning\_analyses: sweep parametrized stimulus families and record how the model response varies (e.g. response gradients)
+  * vector\_field\_analysis: local spike-triggered average (LSTA) vector fields
+* eval: evaluation metrics and oracles
+* cli: the `openretina` command-line interface (`train`, `eval`, `visualize`, `create-data`)
+* callbacks: Lightning callbacks used by the training CLI
 * utils: Utility functions that are used across above submodules
 
 ## Related papers and data sources

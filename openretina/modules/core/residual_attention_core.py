@@ -221,7 +221,11 @@ class ResidualAttentionCore(Core):
         channels: (input channels, stem width). The stem width is also the width of the blocks and attention.
         temporal_kernel_sizes: temporal kernel of the stem; only the first entry is used.
         spatial_kernel_sizes: spatial kernel of the stem; only the first entry is used.
-        gamma_input, gamma_temporal, gamma_in_sparse, gamma_hidden: stem regularisation, as in ``SimpleCoreWrapper``.
+        gamma_input: stem regularisation, as in ``SimpleCoreWrapper``: weight of the spatial Laplace smoothness penalty.
+        gamma_temporal: stem regularisation, as in ``SimpleCoreWrapper``: weight of the temporal smoothness penalty.
+        gamma_in_sparse: stem regularisation, as in ``SimpleCoreWrapper``: weight of the group-sparsity penalty.
+        gamma_hidden: stem regularisation, as in ``SimpleCoreWrapper``: weight of the hidden-layer group-sparsity
+            penalty. The stem has a single layer, so this penalty is zero.
         n_blocks: number of inverted residual blocks.
         block_expansion: channel expansion factor inside the blocks.
         block_spatial_kernel: positive odd depthwise spatial kernel size, shared or one value per block.
