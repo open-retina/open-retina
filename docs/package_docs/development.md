@@ -55,6 +55,7 @@ pip install -e ".[dev]"
 ```
 
 This installs:
+
 - `ruff` - For linting and formatting
 - `mypy` - For type checking
 - `pytest` - For running tests
@@ -76,15 +77,17 @@ hooks together. The hooks clear outputs in local notebook files and enforce a
 
 ### 4. Install Additional Dependencies for Model Development
 
-If you plan to develop new models or work extensively with existing ones:
+Only the models in `openretina/models/dev.py` and `openretina/legacy/dev_models.py` need this. Keep `--extra dev`:
+`uv sync` removes every extra you do not list.
 
 ```bash
-uv sync --extra devmodels
+uv sync --extra dev --extra devmodels
 # or:
 pip install -e ".[devmodels]"
 ```
 
 This adds:
+
 - `neuralpredictors` - For compatibility with existing model architectures
 
 ### 5. Verify Installation
@@ -145,14 +148,11 @@ Run tests to ensure your changes don't break existing functionality:
 # Run all tests
 pytest tests/
 
-# Run specific test file
-pytest tests/test_models.py
+# Run the tests of one package
+pytest tests/models/
 
-# Run with coverage report
-pytest tests/ --cov=openretina
-
-# Run notebook tests
-pytest --nbmake notebooks/
+# Run notebook tests (skips the notebooks that train models or need large downloads)
+make test-notebooks
 ```
 
 ### Makefile Commands
@@ -209,6 +209,9 @@ git commit -m "Add support for new dataset format
 Regularly sync with the main repository:
 
 ```bash
+# Once per clone of your fork:
+git remote add upstream git@github.com:open-retina/open-retina.git
+
 git fetch upstream
 git rebase upstream/main
 ```
@@ -232,6 +235,7 @@ Only commit if all tests pass.
 ### VS Code
 
 Recommended extensions:
+
 - Python
 - Pylance
 - Ruff
