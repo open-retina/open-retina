@@ -74,6 +74,14 @@ plugins:
 hooks:
   - docs/mkdocs_hooks.py
 
+# Build machinery that lives in docs/ but must not be published as pages or static files:
+# the hook above (and the __pycache__/ Python writes when importing it), and the theme's
+# custom_dir (Material reads it directly).
+exclude_docs: |
+  /mkdocs_hooks.py
+  __pycache__/
+  /overrides/
+
 site_url: https://open-retina.org
 
 site_description: "OpenRetina: An open-source toolkit for modeling retinal responses to visual stimuli across multiple datasets."
