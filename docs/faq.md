@@ -19,7 +19,7 @@ title: FAQs
 
 ### What license is `openretina` released under?
 
-`openretina` is released under an open-source license that allows free use, modification, and distribution. See the [LICENSE](https://github.com/open-retina/open-retina/blob/main/LICENSE) file for details.
+`openretina` is released under the MIT License, which allows free use, modification, and distribution. See the [LICENSE](https://github.com/open-retina/open-retina/blob/main/LICENSE) file for details.
 
 ## **Technical Questions**
 
@@ -28,7 +28,7 @@ title: FAQs
 `openretina` requires:
 
 - Python 3.10 or higher
-- PyTorch 2.0 or higher
+- PyTorch 2.1 or higher
 - CUDA-compatible GPU (recommended for training, but not required for inference)
 
 ### How do I install `openretina`?
@@ -61,7 +61,9 @@ Yes, but training will be significantly slower. For small models or simple exper
 
 - Core-readout architectures (CNN-based)
 - Linear-nonlinear cascade models
-- Sparse autoencoder models
+- Spatial-contrast models (Sridhar et al., 2025)
+
+It also includes a sparse autoencoder for interpretability analyses: it is trained on the outputs of a trained retina model, not on neural recordings.
 
 ### What datasets are included?
 
@@ -70,8 +72,9 @@ Yes, but training will be significantly slower. For small models or simple exper
 - Höfling et al., 2024 (mouse retina calcium imaging)
 - Karamanlis et al., 2024
 - Maheswaranathan et al., 2023
-- Sridhar et al, 2024
-- Goldin et al, 2022
+- Sridhar et al., 2025
+- Goldin et al., 2022
+- Qiu et al., 2026
 
 ### Can I use my own data with `openretina`?
 
@@ -79,7 +82,7 @@ Yes! `openretina` provides base classes for creating custom data loaders. Your d
 
 ### How do I create a custom model?
 
-You can create custom models by combining different core and readout modules, or by implementing your own PyTorch modules that follow the `openretina` interfaces. See [Training and Evaluation](package_docs/training/training_and_evaluation.md) for examples.
+You can create custom models by combining different core and readout modules, or by implementing your own PyTorch modules that follow the `openretina` interfaces. See [Core-Readout Models](package_docs/training/core_readout.md#extending-or-customising-models) for how cores, readouts and losses fit together, and [Training and Evaluation](package_docs/training/training_and_evaluation.md) for training it.
 
 ## **Performance and Troubleshooting**
 
@@ -119,6 +122,7 @@ Try:
 ### How can I contribute to `openretina`?
 
 We welcome contributions! You can:
+
 - Report bugs
 - Suggest features
 - Add missing documentation

@@ -8,7 +8,7 @@ When using our software for scientific purposes, we encourage you to cite the or
 To make this easy, below we provide a starting point with the most important references. Contact us or raise a pull request in case we missed something!
 
 ## Openretina
-- [BioRxiv Paper](https://www.biorxiv.org/content/10.1101/2025.03.07.642012v1)
+- [BioRxiv Paper](https://doi.org/10.1101/2025.03.07.642012)
 - [Git Repository Citation](https://github.com/open-retina/open-retina/blob/main/CITATION.cff)
 
 ## Data sources
@@ -26,6 +26,13 @@ When using data sources through openretina, we recommend citing both the paper t
 - **goldin\_2022**: Originally published by Goldin et al. (2022), Nature Communications
     - **Paper:** [Context-dependent selectivity to natural images in the retina](https://doi.org/10.1038/s41467-022-33242-8)
     - **Dataset:** originally deposited at https://zenodo.org/records/6868362
+- **sridhar\_2025**: Originally published by Sridhar et al. (2025), bioRxiv
+    - **Paper:** [Modeling spatial contrast sensitivity in responses of primate retinal ganglion cells to natural movies](https://www.biorxiv.org/content/10.1101/2024.03.05.583449v1)
+    - **Dataset:** Sridhar S, Gollisch T (2025). Dataset — Marmoset retinal ganglion cell responses to naturalistic movies and spatiotemporal white noise. G-Node. [https://doi.gin.g-node.org/10.12751/g-node.3dfiti/](https://doi.gin.g-node.org/10.12751/g-node.3dfiti/)
+    - **Models:** Models trained on this dataset were developed as part of [A systematic comparison of predictive models on the retina](https://www.biorxiv.org/content/10.1101/2024.03.06.583740v2)
+- **qiu\_2026**: Originally published by Qiu et al. (2026), bioRxiv
+    - **Paper:** [The functional organization of retinal input to the mouse superior colliculus](https://www.biorxiv.org/content/10.64898/2026.04.15.718783v1)
+    - **Dataset:** originally uploaded to the openretina Hugging Face repository under `franke_lab/qiu_2026`: https://huggingface.co/datasets/open-retina/open-retina/tree/main/franke_lab/qiu_2026
 
 ## Modelling
 
