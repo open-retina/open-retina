@@ -20,7 +20,7 @@ Complete model architectures for retinal response prediction:
 - [`UnifiedCoreReadout`](./models.md#unifiedcorereadout) — Hydra-configurable model (recommended)
 - [`load_core_readout_from_remote`](./models.md#loading-pre-trained-models) — Load pre-trained models
 - [Linear-Nonlinear Models](./models/linear_nonlinear.md) — LNP cascade models
-- [Sparse Autoencoder](./models/sparse_autoencoder.md) — Sparse representation models
+- [Sparse Autoencoder](./models/sparse_autoencoder.md) — Interpretability tool: a sparse autoencoder trained on a model's outputs
 
 ### [Modules](./modules.md)
 
@@ -37,7 +37,7 @@ Data loading and preprocessing:
 
 - [Base Data Classes](./data_io/base.md) — `MoviesTrainTestSplit`, `ResponsesTrainTestSplit`
 - [Base Dataloader](./data_io/base_dataloader.md) — `MovieDataSet`, `MovieSampler`, dataloader factories
-- Dataset implementations: [Hoefling 2024](./data_io/hoefling_2024.md), [Karamanlis 2024](./data_io/karamanlis_2024.md), [Goldin 2022](./data_io/goldin_2022.md), [Maheswaranathan 2023](./data_io/maheswaranathan_2023.md), [Sridhar 2025](./data_io/sridhar_2025.md)
+- Dataset implementations: [Hoefling 2024](./data_io/hoefling_2024.md), [Karamanlis 2024](./data_io/karamanlis_2024.md), [Goldin 2022](./data_io/goldin_2022.md), [Maheswaranathan 2023](./data_io/maheswaranathan_2023.md), [Sridhar 2025](./data_io/sridhar_2025.md), [Qiu 2026](./data_io/qiu_2026.md)
 - [Artificial Stimuli](./data_io/artificial_stimuli.md), [Cyclers](./data_io/cyclers.md)
 
 ### [In-silico](./insilico.md)
