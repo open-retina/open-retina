@@ -30,7 +30,7 @@ When you mix and match, these fields should always be explicitly defined in your
 
 - `exp_name`: run identifier used in logs and output directories.
 - `paths.cache_dir`: where downloaded files are cached.
-- `paths.data_dir`: local or remote data location consumed by `data_io` loaders. If remote, the download target will be in `paths.cache_dir`.
+- the data path keys your `data_io` config interpolates, usually `paths.data_dir` (the Höfling et al., 2024 configs use `paths.movies_path` and `paths.responses_path` instead): local or remote data locations consumed by the `data_io` loaders. If remote, the download target will be in `paths.cache_dir`.
 - `model.in_shape`: expected stimulus shape as `(channels, time, height, width)`.
 - dataset/model defaults in `defaults`: `data_io`, `dataloader`, `model`, `trainer`, `logger`, and callbacks.
 
@@ -56,4 +56,4 @@ See also:
 
 - [Config templates](./config_templates.md)
 - [Unified Training Script](../training/unified_training.md)
-- [`docs/package_docs/data_io_flow.md`](../data_io_flow.md)
+- [Data flow and multi-test support](../data_io_flow.md)
