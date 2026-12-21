@@ -12,8 +12,11 @@ This document captures the assumptions shared between the data containers, datal
   `trials × neurons × time`). When only one test stimulus exists you may pass
   `test_by_trial` instead of the dictionary, but multi-test datasets **must** populate
   `test_by_trial_dict` with matching keys.
-- `check_matching_stimulus` asserts that the movie and response dictionaries share the
-  exact same keys and time bins, making downstream iteration safe.
+- `ResponsesTrainTestSplit.check_matching_stimulus(movies)` asserts that a session's
+  responses and its `MoviesTrainTestSplit` have the same number of training time bins, the
+  same `test_dict` keys, and matching time bins for every test stimulus, making downstream
+  iteration safe. `openretina/cli/train.py` runs it for every session when
+  `check_stimuli_responses_match` is `true`.
 
 ## Splitting into dataloaders
 
@@ -31,8 +34,8 @@ This document captures the assumptions shared between the data containers, datal
 
 `MovieDataSet` automatically stores `dataset.test_responses_by_trial` whenever its
 `responses` argument is a dictionary with the keys `"avg"` and `"by_trial"`. The
-per-trial tensor is optional; if missing we propagate an empty tensor so evaluation code
-can fall back gracefully.
+per-trial tensor is optional; if missing, the per-trial entry is `None`, and evaluation
+falls back to the averaged responses.
 
 ## Training / evaluation scripts
 
@@ -40,8 +43,8 @@ can fall back gracefully.
   `multiple_movies_dataloaders`. Lightning sees only the `"train"` and `"validation"`
   loaders during fitting, while **all** entries (train/val/test/custom) are passed to
   `trainer.test` after training so you get metrics for every split.
-- `openretina/cli/eval.py` instantiates the same dataloader config but evaluates exactly
-  one split specified via `cfg.evaluation.data_split` (default: `"test"`). This lets
+- `openretina/cli/eval.py` instantiates the same dataloader config but evaluates only the
+  split, or list of splits, specified via `cfg.evaluation.data_split` (default: `"test"`). This lets
   you reuse the script to benchmark on `"train"`, `"validation"`, or any additional
   frozen stimulus without changing code. The output dataframe includes a `data_split`
   column so you can aggregate within or across stimuli later.
@@ -56,8 +59,10 @@ can fall back gracefully.
    Use descriptive names (e.g. `"flicker_repeat_0"`).
 3. Populate `ResponsesTrainTestSplit.test_dict` with matching keys. If per-trial repeats
    are available for a stimulus, add them to `test_by_trial_dict[key]`.
-4. Point a Hydra config at those two functions so that `openretina/cli/train.py` and
-   `openretina/cli/eval.py` can instantiate them. No further wiring is required to gain
-   multi-test handling in training, testing, and evaluation.
+4. Point a Hydra `data_io` config at those two functions so that `openretina/cli/train.py`
+   and `openretina/cli/eval.py` can instantiate them, and add a matching `dataloader` config
+   and an outer config (see [Which config should I copy?](how_to/config_templates.md)).
+   No further wiring is required to gain multi-test handling in training, testing, and
+   evaluation.
 
 Following these conventions keeps the entire stack (data containers, dataloaders, Lightning training, and evaluation) synchronized and capable of handling multiple test movies plus their trial repetitions.
