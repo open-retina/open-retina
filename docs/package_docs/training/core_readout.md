@@ -42,24 +42,24 @@ Beyond these required parameters you can tune regularisation weights and other h
 
 ## Extending or Customising Models
 
-Every core + readout variant inherits from `openretina.models.core_readout.BaseCoreReadout`, a subclass of `pytorch_lightning.LightningModule`. Lightning integration keeps the training loop, logging, and checkpointing logic inside the model, so you can focus on architecture design while staying compatible with the standard trainer entry points described in [Training and Evaluation](./training_and_evaluation.md).
+Every core + readout variant inherits from `openretina.models.core_readout.BaseCoreReadout`, a subclass of `lightning.LightningModule`. Lightning integration keeps the training loop, logging, and checkpointing logic inside the model, so you can focus on architecture design while staying compatible with the standard trainer entry points described in [Training and Evaluation](./training_and_evaluation.md).
 
 When defining a new subclass you typically provide:
 
 * `core`: A module that consumes stimuli and produces shared feature maps.
 * `readout`: A module that converts those features into neuron-wise predictions, often parameterised per session.
-* `learning_rate`: Optimiser learning rate (Adam by default).
+* `learning_rate`: Optimiser learning rate (`BaseCoreReadout` trains with AdamW and a `ReduceLROnPlateau` schedule).
 * `loss`: Training loss function (default: Poisson).
-* `correlation_loss`: Evaluation metric (default: time-averaged Pearson correlation).
+* `evaluation_loss`: Evaluation metric (default: time-averaged Pearson correlation).
 
 Supporting modules live under `openretina.modules`:
 
 * `openretina.modules.core`: Reference core architectures.
-* `openretina.modules.readout`: Readout layers ranging from factorised Gaussians to spline-based mappings.
+* `openretina.modules.readout`: Readout layers, including Gaussian, factorised, LNP and spatial-contrast readouts.
 * `openretina.modules.layers`: Building blocks such as custom convolutions and regularisers.
 * `openretina.modules.losses`: Loss functions and metrics, including correlation-based objectives.
 
-This modular breakdown makes it straightforward to mix and match components or introduce new ones. Some aspects—like alternative optimisers or learning-rate schedules—still require subclassing `BaseCoreReadout`, but expanding configuration coverage is on the roadmap.
+This modular breakdown makes it straightforward to mix and match components or introduce new ones. Optimisers and learning-rate schedules are configurable too: `UnifiedCoreReadout` (below) takes Hydra `optimizer` and `lr_scheduler` configs (see `configs/optimizer/` and `configs/lr_scheduler/`), whereas `BaseCoreReadout` always uses AdamW with `ReduceLROnPlateau`.
 
 Use this page alongside the configuration files under `configs/` to understand how specific experiments piece cores, readouts, and regularisers together.
 
@@ -77,7 +77,7 @@ core:
   spatial_kernel_sizes: [11, 5]
 
 readout:
-  _target_: openretina.modules.readout.multi_readout.MultiGaussianReadoutWrapper
+  _target_: openretina.modules.readout.multi_readout.MultiGaussianMaskReadout
   gaussian_mean_scale: 6.0
   gaussian_var_scale: 4.0
 ```

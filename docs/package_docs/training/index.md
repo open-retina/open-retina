@@ -1,6 +1,6 @@
 # Training Overview
 
-![Figure 3](../../assets/training_overview.png)
+![Overview of the openretina training pipeline](../../assets/training_overview.png)
 
 `openretina` builds on top of PyTorch, PyTorch Lightning, and Hydra to provide a flexible training stack. Lightning handles training loop infrastructure (logging, checkpoints, devices, precision), while Hydra keeps configuration modular and composable. This combination makes experiments reproducible and easier to share.
 
@@ -9,7 +9,7 @@ If you are preparing data for training, start with the [Data I/O guide](../data_
 ## What the Training Infrastructure Provides
 
 * **Configuration management**: reusable Hydra configs under `configs/`, including presets for datasets, models, and optimisation hyper-parameters.
-* **Experiment tracking**: automatic logging of losses, metrics, and checkpoints via PyTorch Lightning, with optional integrations for TensorBoard and WandB.
+* **Experiment tracking**: automatic logging of losses, metrics, and checkpoints via PyTorch Lightning, with optional integrations for TensorBoard, CSV, MLflow and Weights & Biases.
 * **Modular model components**: interchangeable cores, readouts, regularisers, and losses from `openretina.modules`, orchestrated through `openretina.models`.
 * **Evaluation utilities**: trained model evaluation via `openretina.eval`.
 
