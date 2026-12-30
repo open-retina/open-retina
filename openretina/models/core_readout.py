@@ -18,7 +18,11 @@ from openretina.modules.core.base_core import Core, SimpleCoreWrapper
 from openretina.modules.losses import CorrelationLoss3d, PoissonLoss3d
 from openretina.modules.readout.multi_readout import MultiGaussianMaskReadout, MultiReadoutBase
 from openretina.utils.file_utils import get_cache_directory, get_local_file_path
-from openretina.utils.optimizer_utils import instantiate_optimizer, instantiate_scheduler
+from openretina.utils.optimizer_utils import (
+    WarmupReduceLROnPlateau,
+    instantiate_optimizer,
+    instantiate_scheduler,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -296,6 +300,14 @@ class BaseCoreReadout(LightningModule):
                 "frequency": 1,
             },
         }
+
+    def lr_scheduler_step(self, scheduler: Any, metric: Any) -> None:
+        # The warm-up counts training epochs, as WarmupEarlyStopping does, not scheduler steps: with validation every
+        # n epochs the scheduler is stepped only every n epochs.
+        if isinstance(scheduler, WarmupReduceLROnPlateau):
+            scheduler.step(metric, current_epoch=self.current_epoch)
+        else:
+            super().lr_scheduler_step(scheduler, metric)
 
     def save_weight_visualizations(self, folder_path: str, file_format: str = "jpg", state_suffix: str = "") -> None:
         """

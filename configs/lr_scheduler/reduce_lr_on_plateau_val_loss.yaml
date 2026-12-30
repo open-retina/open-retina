@@ -1,0 +1,21 @@
+# ReduceLROnPlateau on the validation Poisson loss (val_loss), the training objective without its regularizers,
+# with a warm-up. Use together with training_callbacks early_stopping_val_loss and model_checkpoint_val_loss.
+#
+# The Poisson loss sits on a small, data-dependent scale, so the plateau threshold is relative. For the first
+# warmup_epochs epochs the metric is ignored, so a transient at the start of training (e.g. a validation loss that
+# first rises while a strong regularizer reshapes randomly initialised filters) cannot cut the learning rate.
+_target_: openretina.utils.optimizer_utils.WarmupReduceLROnPlateau
+warmup_epochs: 30
+mode: min
+factor: 0.3
+patience: 5
+threshold: 1.0e-4
+threshold_mode: rel
+# min_lr is computed automatically as: learning_rate * (factor ** 3) if not explicitly set
+cooldown: 0
+eps: 1.0e-8
+
+# PyTorch Lightning specific parameters
+monitor: val_loss # Metric to monitor
+interval: epoch # Unit of the scheduler's step (epoch or step)
+frequency: 1 # How many epochs/steps between scheduler steps
