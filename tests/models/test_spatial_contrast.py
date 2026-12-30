@@ -269,6 +269,15 @@ def test_learned_filters_train_without_weight_decay(sta_dir: Path) -> None:
         assert not torch.equal(getattr(readout, name), before[name]), name
 
 
+@pytest.mark.parametrize("filter_learning_rate, expected", [(None, 0.01), (0.0, 0.0)], ids=["default", "zero"])
+def test_filter_learning_rate_falls_back_only_when_unset(
+    sta_dir: Path, filter_learning_rate: float | None, expected: float
+) -> None:
+    model = build_sc(sta_dir, learn_filters=True, filter_learning_rate=filter_learning_rate, learning_rate=0.01)
+    optimizer = model.configure_optimizers()["optimizer"]  # type: ignore[index]
+    assert optimizer.param_groups[1]["lr"] == expected
+
+
 @pytest.mark.parametrize("temporal_kernel", [None], ids=["lag0"])
 def test_learned_filters_can_grow_longer_than_the_sta(sta_dir: Path) -> None:
     frozen = build_sc(sta_dir)
