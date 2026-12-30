@@ -5,8 +5,10 @@
 # model consumes the same 30 frames as the lag-30 greyscale LNP and the CNN core-readout. The filter is
 # sum_c temporal[c, t] * spatial[c, h, w]: rank 1 per channel.
 #
-# Regularised like the lag-30 greyscale LNP (hoefling_2024_core_readout_low_res_lnp_grey_separable.yaml with
-# temporal_kernel_size=31, cut_first_n_frames=0): spatial smoothness 3e4, temporal smoothness 1e3, the default L1.
+# Regularised like the lag-30 greyscale LNP: spatial smoothness 3e4, temporal smoothness 1e3 and the default L1.
+# That model is hoefling_2024_core_readout_low_res_lnp_grey_separable.yaml (a 10-frame kernel, no temporal
+# smoothness) with model.readout.temporal_kernel_size=31 model.core.cut_first_n_frames=0
+# +model.readout.temporal_init=random model.readout.smooth_weight_temporal=1e3.
 #
 # Selects the checkpoint, stops early and schedules the learning rate on the validation Poisson loss (the *_val_loss
 # options below). To use the validation correlation instead:
