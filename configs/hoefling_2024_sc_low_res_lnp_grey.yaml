@@ -13,7 +13,7 @@
 #                                       (needs learn_filters=true and temporal_filter_length; paths.sta_dir unused)
 #
 # Selects the checkpoint, stops early and schedules the learning rate on the validation Poisson loss (the *_val_loss
-# options below and model.scheduler_metric). To use the validation correlation instead, as BaseCoreReadout does:
+# callbacks below and model.scheduler_metric). To use the validation correlation instead, as BaseCoreReadout does:
 #   model.scheduler_metric=correlation model.scheduler_warmup_epochs=0
 #   'training_callbacks=[early_stopping,lr_monitor,model_checkpoint]'
 defaults:
@@ -21,8 +21,6 @@ defaults:
   - quality_checks: hoefling_2024
   - dataloader: hoefling_2024
   - model: spatial_contrast_core_readout
-  - optimizer: adamw
-  - lr_scheduler: reduce_lr_on_plateau_val_loss
   - training_callbacks:
       - early_stopping_val_loss
       - lr_monitor
@@ -62,10 +60,15 @@ model:
   init_offset_from_mean_activity: true
   # Only used with learn_filters=true: at the nonlinearity's rate (0.01) the temporal filters get noisy early on
   filter_learning_rate: 1e-3
-  # This model builds its own scheduler and ignores lr_scheduler: on the validation Poisson loss with a 30-epoch
-  # warm-up, matching early stopping and the checkpoint (the *_val_loss options in the defaults)
+  # The model builds its own optimizer (AdamW) and scheduler, so this config has no optimizer or lr_scheduler
+  # group. The scheduler follows the validation Poisson loss after a 30-epoch warm-up, as early stopping and the
+  # checkpoint do (the *_val_loss callbacks in the defaults).
   scheduler_metric: poisson
   scheduler_warmup_epochs: 30
+
+data_io:
+  data_info:
+    retina_pixel_size_um: 50 # 4x bigger than high res model
 
 paths:
   sta_dir: null # Directory written by export_lnp_filters_as_stas; required unless model.filter_init=random
