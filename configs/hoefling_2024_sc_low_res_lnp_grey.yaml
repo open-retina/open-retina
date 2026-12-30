@@ -67,6 +67,10 @@ model:
   scheduler_metric: poisson
   scheduler_warmup_epochs: 30
 
+data_io:
+  data_info:
+    retina_pixel_size_um: 50 # 4x bigger than high res model
+
 paths:
   sta_dir: null # Directory written by export_lnp_filters_as_stas; required unless model.filter_init=random
   load_model_path: null
