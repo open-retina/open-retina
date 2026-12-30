@@ -7,23 +7,26 @@
 #
 # Regularised like the lag-30 greyscale LNP (hoefling_2024_core_readout_low_res_lnp_grey_separable.yaml with
 # temporal_kernel_size=31, cut_first_n_frames=0): spatial smoothness 3e4, temporal smoothness 1e3, the default L1.
+#
+# Selects the checkpoint, stops early and schedules the learning rate on the validation Poisson loss (the *_val_loss
+# options below). To use the validation correlation instead:
+#   lr_scheduler=reduce_lr_on_plateau 'training_callbacks=[early_stopping,lr_monitor,model_checkpoint]'
 defaults:
   - data_io: hoefling_2024
   - quality_checks: hoefling_2024
   - dataloader: hoefling_2024
   - model: linear_nonlinear_poisson
   - optimizer: adamw
-  - lr_scheduler: reduce_lr_on_plateau
+  - lr_scheduler: reduce_lr_on_plateau_val_loss
   - training_callbacks:
-      - early_stopping
+      - early_stopping_val_loss
       - lr_monitor
-      - model_checkpoint
+      - model_checkpoint_val_loss
   - logger:
       - tensorboard
       - csv
   - trainer: default_deterministic
   - hydra: default
-  - model_selection: val_loss
   - _self_ # values in this config will overwrite the defaults
 
 exp_name: hoefling_2024_core_readout_low_res_filtered_lnp_separable
