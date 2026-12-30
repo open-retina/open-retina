@@ -772,7 +772,10 @@ class SpatialContrastCoreReadout(BaseCoreReadout):
         # the widths and orientations towards fixed values, regardless of the data.
         filter_ids = {id(p) for p in filter_parameters}
         other_parameters = [p for p in self.parameters() if id(p) not in filter_ids]
-        filter_learning_rate = self.filter_learning_rate or self.learning_rate
+        # `is None`, not `or`: a filter learning rate of 0.0 freezes the filters rather than falling back
+        filter_learning_rate = (
+            self.filter_learning_rate if self.filter_learning_rate is not None else self.learning_rate
+        )
         parameter_groups = [{"params": other_parameters, "lr": self.learning_rate}]
         if filter_parameters:
             parameter_groups.append({"params": filter_parameters, "lr": filter_learning_rate, "weight_decay": 0.0})
