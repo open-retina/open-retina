@@ -1,9 +1,12 @@
 """The warm-up ReduceLROnPlateau: no learning-rate cut, and no plateau bookkeeping, during the warm-up."""
 
+from types import SimpleNamespace
+
 import pytest
 import torch
 from omegaconf import OmegaConf
 
+from openretina.models.core_readout import BaseCoreReadout
 from openretina.utils.optimizer_utils import WarmupReduceLROnPlateau, instantiate_scheduler
 
 
@@ -34,6 +37,25 @@ def test_the_plateau_test_starts_after_the_warm_up() -> None:
     for loss in [0.8, 0.8, 0.8]:  # plateau
         scheduler.step(loss)
     assert optimizer.param_groups[0]["lr"] == 0.5
+
+
+def test_the_warm_up_counts_epochs_when_given_them() -> None:
+    """Validated every second epoch, a 4-epoch warm-up ends at epoch 4, after two steps, not after four."""
+    optimizer, scheduler = make_scheduler(warmup_epochs=4, patience=0)
+    for epoch in (1, 3):  # warm-up: a rising loss is ignored
+        scheduler.step(float(epoch), current_epoch=epoch)
+    assert optimizer.param_groups[0]["lr"] == 1.0
+    scheduler.step(1.0, current_epoch=5)  # first recorded value
+    scheduler.step(2.0, current_epoch=7)  # no improvement, patience 0: cut
+    assert optimizer.param_groups[0]["lr"] == 0.5
+
+
+def test_base_core_readout_steps_the_scheduler_with_the_training_epoch() -> None:
+    optimizer, scheduler = make_scheduler(warmup_epochs=4, patience=0)
+    for epoch, loss in [(1, 1.0), (3, 2.0), (5, 1.0), (7, 2.0)]:
+        BaseCoreReadout.lr_scheduler_step(SimpleNamespace(current_epoch=epoch), scheduler, loss)  # type: ignore[arg-type]
+    assert optimizer.param_groups[0]["lr"] == 0.5
+    assert scheduler.warmup_steps_taken == 0  # the step counter is only the fallback
 
 
 def test_no_warm_up_behaves_like_reduce_lr_on_plateau() -> None:

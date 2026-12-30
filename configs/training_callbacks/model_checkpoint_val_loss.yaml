@@ -1,0 +1,16 @@
+# Keep the checkpoint with the lowest validation Poisson loss (val_loss).
+model_checkpoint:
+  _target_: lightning.pytorch.callbacks.ModelCheckpoint
+  dirpath: "${paths.output_dir}/checkpoints"
+  filename: "{epoch:02d}_{val_loss:.6f}_{val_evaluation_loss:.3f}" # checkpoint filename, it will be formatted by lightning
+  monitor: "val_loss" # name of the logged metric which determines when model is improving
+  verbose: false
+  save_last: false # additionally always save an exact copy of the last checkpoint to a file last.ckpt
+  save_top_k: 1
+  mode: "min" # "min" means lower metric value is better
+  auto_insert_metric_name: true # whether lightning will deal with filename string formatting
+  save_weights_only: false
+  every_n_train_steps: null
+  train_time_interval: null
+  every_n_epochs: null
+  save_on_train_epoch_end: null
