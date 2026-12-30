@@ -23,6 +23,7 @@ from openretina.modules.readout.spatial_contrast_model_readout import (
     LearnableFilterSpatialContrastReadout,
     SpatialContrastReadout,
 )
+from openretina.utils.optimizer_utils import WarmupReduceLROnPlateau
 from openretina.utils.sta_processing import export_lnp_filters_as_stas, export_mean_sc_filters_as_stas, gaussian_2d
 
 IN_SHAPE = (2, 40, 12, 10)  # channels time height width; the stimulus is green + UV
@@ -383,6 +384,16 @@ def test_scheduler_can_follow_the_poisson_loss(sta_dir: Path, learn_filters: boo
     assert configuration["lr_scheduler"]["monitor"] == "val_loss"
     assert configuration["lr_scheduler"]["scheduler"].mode == "min"
     assert len(configuration["optimizer"].param_groups) == (2 if learn_filters else 1)
+
+
+@pytest.mark.parametrize("temporal_kernel", [None], ids=["lag0"])
+def test_frozen_filters_on_correlation_keep_the_warm_up(sta_dir: Path) -> None:
+    model = build_sc(sta_dir, scheduler_metric="correlation", scheduler_warmup_epochs=3)
+    configuration = model.configure_optimizers()
+    scheduler = configuration["lr_scheduler"]["scheduler"]
+    assert isinstance(scheduler, WarmupReduceLROnPlateau)
+    assert scheduler.warmup_epochs == 3
+    assert configuration["lr_scheduler"]["monitor"] == "val_evaluation_loss"
 
 
 def test_scheduler_waits_out_the_warm_up(sta_dir: Path) -> None:
