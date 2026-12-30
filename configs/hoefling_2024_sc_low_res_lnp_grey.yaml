@@ -69,6 +69,10 @@ training_callbacks:
     mode: min
     filename: "{epoch:02d}_{val_loss:.6f}_{val_evaluation_loss:.3f}"
 
+data_io:
+  data_info:
+    retina_pixel_size_um: 50 # 4x bigger than high res model
+
 paths:
   sta_dir: ??? # Directory written by export_lnp_filters_as_stas
   load_model_path: null
