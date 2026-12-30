@@ -11,17 +11,16 @@ defaults:
   - dataloader: hoefling_2024
   - model: colour_gaussian_ln_core_readout
   - optimizer: adamw
-  - lr_scheduler: reduce_lr_on_plateau
+  - lr_scheduler: reduce_lr_on_plateau_val_loss
   - training_callbacks:
-      - early_stopping
+      - early_stopping_val_loss
       - lr_monitor
-      - model_checkpoint
+      - model_checkpoint_val_loss
   - logger:
       - tensorboard
       - csv
   - trainer: default_deterministic
   - hydra: default
-  - model_selection: val_loss
   - _self_ # values in this config will overwrite the defaults
 
 exp_name: hoefling_2024_ln_colour_low_res
@@ -44,9 +43,10 @@ model:
   init_offset_from_mean_activity: true
   learning_rate: 0.01
   filter_learning_rate: 1e-2
-  # Set by the model_selection group, together with the early stopping and checkpoint callbacks
-  scheduler_metric: ${selection_metric}
-  scheduler_warmup_epochs: ${selection_warmup_epochs}
+  # This model builds its own scheduler and ignores lr_scheduler: on the validation Poisson loss with a 30-epoch
+  # warm-up, matching early stopping and the checkpoint (the *_val_loss options in the defaults)
+  scheduler_metric: poisson
+  scheduler_warmup_epochs: 30
 
 paths:
   load_model_path: null
