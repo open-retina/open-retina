@@ -393,7 +393,7 @@ class SpatialContrastCoreReadout(BaseCoreReadout):
             (val_evaluation_loss, as BaseCoreReadout) or "poisson" (val_loss, the training objective).
             Use the same metric for the early stopping and checkpoint callbacks.
         scheduler_warmup_epochs: Epochs at the start during which the learning rate schedule ignores the metric (see
-            ``WarmupReduceLROnPlateau``). Pair it with ``WarmupEarlyStopping`` so early stopping waits as well.
+            ``WarmupReduceLROnPlateau``). Use the same value as the ``WarmupEarlyStopping`` callback.
         w_init, a_init, b_init, c_init: Initial per-neuron parameter values.
         learning_rate: Learning rate for AdamW.
         neuron_chunk_size: Max neurons processed at once in the readout forward
@@ -765,8 +765,6 @@ class SpatialContrastCoreReadout(BaseCoreReadout):
             if isinstance(readout, SpatialContrastReadout)
             for p in readout.filter_parameters()
         ]
-        if not filter_parameters and self.scheduler_metric == "correlation":
-            return super().configure_optimizers()
 
         # The filter geometry gets no weight decay: decay would pull the Gaussian centres towards pixel (0, 0) and
         # the widths and orientations towards fixed values, regardless of the data.
