@@ -4,24 +4,26 @@
 # one temporal kernel over the last 10 frames (~333 ms at 30 Hz) instead of the current frame alone. Its filters
 # can be exported with openretina.utils.sta_processing.export_lnp_filters_as_stas to drive the Spatial Contrast
 # model (configs/hoefling_2024_sc_low_res_lnp_grey.yaml) with spatiotemporal filters.
+#
+# Selects the checkpoint, stops early and schedules the learning rate on the validation Poisson loss (the *_val_loss
+# options below). To use the validation correlation instead:
+#   lr_scheduler=reduce_lr_on_plateau 'training_callbacks=[early_stopping,lr_monitor,model_checkpoint]'
 defaults:
   - data_io: hoefling_2024
   - quality_checks: hoefling_2024
   - dataloader: hoefling_2024
   - model: linear_nonlinear_poisson
   - optimizer: adamw
-  - lr_scheduler: reduce_lr_on_plateau
+  - lr_scheduler: reduce_lr_on_plateau_val_loss
   - training_callbacks:
-      - early_stopping
+      - early_stopping_val_loss
       - lr_monitor
-      - model_checkpoint
+      - model_checkpoint_val_loss
   - logger:
       - tensorboard
       - csv
   - trainer: default_deterministic
   - hydra: default
-  # Runs before 2026-10-23 selected on validation correlation; set model_selection=val_correlation to reproduce them
-  - model_selection: val_loss
   - _self_ # values in this config will overwrite the defaults
 
 exp_name: hoefling_2024_core_readout_low_res_filtered_lnp_grey_separable
