@@ -19,6 +19,36 @@ from omegaconf import DictConfig
 LOGGER = logging.getLogger(__name__)
 
 
+class WarmupReduceLROnPlateau(torch.optim.lr_scheduler.ReduceLROnPlateau):
+    """ReduceLROnPlateau that ignores the monitored metric during the first ``warmup_epochs`` epochs.
+
+    During the warm-up the learning rate stays put, and the metric is not recorded either, so the plateau test starts
+    from the first value after it. This keeps an early transient, such as a validation loss that first rises while a
+    strong regularizer reshapes randomly initialised filters, from cutting the learning rate.
+
+    Models built on ``BaseCoreReadout`` pass the training epoch to ``step`` (see ``BaseCoreReadout.lr_scheduler_step``),
+    so the warm-up covers the same epochs as ``WarmupEarlyStopping``'s, however often the scheduler is stepped.
+    Stepped without it, the scheduler counts its own steps instead.
+    """
+
+    def __init__(self, optimizer: torch.optim.Optimizer, *args: Any, warmup_epochs: int = 0, **kwargs: Any):
+        super().__init__(optimizer, *args, **kwargs)
+        if warmup_epochs < 0:
+            raise ValueError(f"warmup_epochs must be >= 0, got {warmup_epochs}.")
+        self.warmup_epochs = warmup_epochs
+        self.warmup_steps_taken = 0
+
+    def step(  # type: ignore[override]
+        self, metrics: Any, epoch: int | None = None, *, current_epoch: int | None = None
+    ) -> None:
+        if current_epoch is None:
+            current_epoch = self.warmup_steps_taken
+            self.warmup_steps_taken += 1
+        if current_epoch < self.warmup_epochs:
+            return
+        super().step(metrics, epoch)
+
+
 def instantiate_optimizer(
     optimizer_config: DictConfig | None,
     model_parameters: Any,

@@ -9,17 +9,22 @@
 #   model.learn_contrast_weight=false   LN baseline: w fixed at 0, same filters and nonlinearity
 #   model.learn_filters=true            also learn the spatial Gaussians and temporal filters
 #   model.temporal_filter_length=10     with learn_filters: learn 10-frame filters from 1-frame STAs
+#   model.filter_init=random            no STAs: start from a centred Gaussian and a random temporal filter
+#                                       (needs learn_filters=true and temporal_filter_length; paths.sta_dir unused)
+#
+# Selects the checkpoint, stops early and schedules the learning rate on the validation Poisson loss (the *_val_loss
+# callbacks below and model.scheduler_metric). To use the validation correlation instead, as BaseCoreReadout does:
+#   model.scheduler_metric=correlation model.scheduler_warmup_epochs=0
+#   'training_callbacks=[early_stopping,lr_monitor,model_checkpoint]'
 defaults:
   - data_io: hoefling_2024
   - quality_checks: hoefling_2024
   - dataloader: hoefling_2024
   - model: spatial_contrast_core_readout
-  - optimizer: adamw
-  - lr_scheduler: reduce_lr_on_plateau
   - training_callbacks:
-      - early_stopping
+      - early_stopping_val_loss
       - lr_monitor
-      - model_checkpoint
+      - model_checkpoint_val_loss
   - logger:
       - tensorboard
       - csv
@@ -55,26 +60,18 @@ model:
   init_offset_from_mean_activity: true
   # Only used with learn_filters=true: at the nonlinearity's rate (0.01) the temporal filters get noisy early on
   filter_learning_rate: 1e-3
-  # With 4 (or, with learned filters, ~20) parameters per neuron, overfitting is not the risk; stopping before the
-  # nonlinearity is calibrated is. So select and schedule on the training objective, the validation Poisson loss.
+  # The model builds its own optimizer (AdamW) and scheduler, so this config has no optimizer or lr_scheduler
+  # group. The scheduler follows the validation Poisson loss after a 30-epoch warm-up, as early stopping and the
+  # checkpoint do (the *_val_loss callbacks in the defaults).
   scheduler_metric: poisson
-
-training_callbacks:
-  early_stopping:
-    monitor: val_loss
-    mode: min
-    min_delta: 0.0
-  model_checkpoint:
-    monitor: val_loss
-    mode: min
-    filename: "{epoch:02d}_{val_loss:.6f}_{val_evaluation_loss:.3f}"
+  scheduler_warmup_epochs: 30
 
 data_io:
   data_info:
     retina_pixel_size_um: 50 # 4x bigger than high res model
 
 paths:
-  sta_dir: ??? # Directory written by export_lnp_filters_as_stas
+  sta_dir: null # Directory written by export_lnp_filters_as_stas; required unless model.filter_init=random
   load_model_path: null
   cache_dir: ${oc.env:OPENRETINA_CACHE_DIRECTORY} # Remote files are downloaded to this location
   data_dir: ${paths.cache_dir}/data/ # Folder where local files are read from.
