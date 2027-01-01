@@ -88,8 +88,8 @@ def test_output_is_the_sum_of_the_channels_filtered_signals() -> None:
         drive = np.zeros((3, t_out))
         for channel, params in enumerate(GAUSSIANS[neuron]):
             spatial = gaussian_2d((x_grid, y_grid), *params, 1.0).reshape(HEIGHT, WIDTH)
-            spatial = spatial * (distance_in_sigmas(*params) <= SIGMA_CONTOUR)
-            weighted_mean = np.einsum("bthw,hw->bt", x[:, channel].numpy(), spatial) / spatial.sum()
+            masked = spatial * (distance_in_sigmas(*params) <= SIGMA_CONTOUR)
+            weighted_mean = np.einsum("bthw,hw->bt", x[:, channel].numpy(), masked) / masked.sum()
             for t in range(t_out):
                 drive[:, t] += weighted_mean[:, t : t + T_FILTER] @ temporal[neuron, channel]
         expected[:, :, neuron] = a[neuron] * np.log1p(np.exp(b[neuron] * drive + c[neuron]))
